@@ -1,0 +1,41 @@
+---
+services:
+  jenkins-master:
+    image: jenkins/jenkins
+    container_name: jenkins
+    privileged: true
+    user: root
+    volumes:
+      - jenkins_data:/var/jenkins_home
+    networks:
+      - tunel_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-web
+    networks:
+      - tunel_net
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok
+    command: start --all --authtoken=${NGROK_AUTH_TOKEN} --config /etc/ngrok/ngrok.yml # multi tunel
+    # command: http --authtoken=${NGROK_AUTH_TOKEN} --config /etc/ngrok/ngrok.yml nginx:80 # un solo tunel
+    volumes:
+      - ./ngrok.yaml:/etc/ngrok/ngrok.yml
+    depends_on:
+      - nginx
+      - jenkins-master
+    networks:
+      - tunel_net
+
+networks:
+  tunel_net:
+    driver: bridge
+    name: tunel_net
+
+volumes:
+  jenkins_data:
+    driver: local
+    name: jenkins_data
+

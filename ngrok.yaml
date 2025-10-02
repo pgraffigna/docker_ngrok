@@ -1,0 +1,11 @@
+version: "2"
+update: false
+log: stdout
+
+tunnels:
+  jenkins:
+    proto: http
+    addr: jenkins-master:8080
+  nginx:
+    proto: http
+    addr: nginx:80
